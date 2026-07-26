@@ -3,4 +3,28 @@ name = "personal-cloud-mcp"
 version = "0.1.0"
 edition = "2024"
 
+[features]
+# Gates tests that hit a real Nextcloud instance using your local
+# getfrompass entries — never enabled in CI or a plain `cargo test`.
+# Run via `cargo test --features local` (or `just test`).
+local = []
+
 [dependencies]
+rmcp = { version = "2.2.0", features = ["transport-io"] }
+reqwest = "0.13.4"
+quick-xml = "0.41.0"
+percent-encoding = "2.3.2"
+getfrompass = "0.2.0"
+zeroize = "1.8.2"
+serde = { version = "1.0.229", features = ["derive"] }
+schemars = "1.2.1"
+anyhow = "1.0.104"
+time = { version = "0.3.54", features = ["parsing", "formatting"] }
+tracing = "0.1.44"
+tracing-subscriber = "0.3.23"
+tokio = { version = "1", features = ["macros", "rt"] }
+
+[dev-dependencies]
+wiremock = "0.5"
+rmcp = { version = "2.2.0", features = ["client"] }
+serde_json = "1"
