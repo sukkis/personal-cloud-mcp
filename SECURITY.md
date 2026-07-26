@@ -38,10 +38,16 @@ tested.
 
 ## Current features (checklist, tracked to implementation steps)
 
-- [ ] Nextcloud host, username, and app password are all sourced via
+- [x] Nextcloud host, username, and app password are all sourced via
       `getfrompass` (`try_get_from_pass` only — never `get_from_pass`, never
       the crate's write functions) — not from any config file or env var.
       Closes off trust-anchor redirection via routine file edits. — Step 4
+      (`src/credentials.rs::load_credentials`)
+- [x] `NextcloudCredentials` has a manually written `Debug` impl that
+      redacts `username`/`app_password`, instead of `#[derive(Debug)]` —
+      the derived impl would forward to `Zeroizing<String>`'s own `Debug`,
+      which prints the real secret value. Prevents an accidental `{:?}`
+      anywhere in the codebase from leaking credentials. — Step 4
 - [ ] TLS certificate validation is always enforced; no configuration
       option exists to disable it. — Step 5
 - [ ] MCP tool responses return only a small set of fixed, terse error
@@ -74,12 +80,21 @@ tested.
 - **Client-side rate limiting.** No throttling on repeated tool calls
   against the Nextcloud server (e.g. an agent accidentally looping tool
   calls). Revisit once real usage patterns are clearer.
-- **Credential material isn't zeroized in memory on drop.** Considered and
-  deferred for iteration 1 in favor of Simplicity First — Rust's ownership
-  model already prevents most accidental copies/leaks, and `zeroize` adds a
-  dependency and code paths for a marginal hardening gain at this stage.
-  Revisit if this project's threat model changes (e.g. if it ever runs in
-  an environment where memory dumps are a realistic concern).
+- **Credential material zeroizing — resolved, not deferred.** Originally
+  planned to defer this. Superseded once Step 4 showed `getfrompass::try_get_from_pass`
+  itself returns `Zeroizing<String>` (from the `zeroize` crate) — username
+  and app-password are kept in that wrapper all the way through to where
+  they're used (`Zeroizing<String>` derefs to `&str`), so memory is zeroed
+  on drop without us adding any hardening code ourselves. Residual
+  discipline: nothing in this codebase may `.clone()`/`.to_string()` a
+  credential into a plain, non-zeroizing `String` — that would silently
+  lose this property. Worth checking by eye wherever `username` or
+  `app_password` is touched.
+- **`zeroize` version pinned to `1.8.2`, not the newer `1.9.0`.** Forced by
+  `getfrompass` requiring `zeroize = "=1.8.2"` exactly upstream — a
+  different version here would resolve to two incompatible copies of the
+  crate. Revisit and upgrade once `getfrompass` itself is updated to allow
+  a newer `zeroize` (the user maintains `getfrompass` and plans to do this).
 - **Tree/recursive listing (future feature).** Needs an explicit max-depth
   and max-entry cap before shipping, since it means one `PROPFIND` per
   subdirectory encountered — otherwise a single call could fan out into a

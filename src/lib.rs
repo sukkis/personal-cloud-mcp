@@ -3,6 +3,7 @@ use rmcp::{
     model::{Implementation, ServerCapabilities, ServerInfo},
 };
 
+mod credentials;
 mod webdav;
 
 /// The one directory this server is allowed to touch. Hardcoded, not a
