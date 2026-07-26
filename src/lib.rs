@@ -3,6 +3,13 @@ use rmcp::{
     model::{Implementation, ServerCapabilities, ServerInfo},
 };
 
+mod webdav;
+
+/// The one directory this server is allowed to touch. Hardcoded, not a
+/// parameter, anywhere in this crate (including tests) for iteration 1 —
+/// this is a security boundary, not a default.
+pub const SANDBOX_DIRECTORY: &str = "ai-sandbox";
+
 pub struct PersonalCloudMcpServer;
 
 impl ServerHandler for PersonalCloudMcpServer {
