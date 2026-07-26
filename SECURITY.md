@@ -8,12 +8,13 @@ decisions).
 
 ## Status
 
-No implementation exists yet — the project is at the design stage for
-iteration 1 (`list_files`; see `ARCHITECTURE.md` and the local `docs/`
-planning notes). Everything below the "Current features" checklist
-describes what's *decided*, not what's *built*. Each item is tagged with
-the implementation step (from the `list_files` planning doc) that will
-deliver it, and gets checked off once that step is implemented and tested.
+Iteration 1 (`list_files`; see `ARCHITECTURE.md` and the local `docs/`
+planning notes) is in progress. Step 1 (MCP server skeleton, stderr-only
+logging) is implemented and tested; the rest of the "Current features"
+checklist below describes what's *decided*, not yet *built*. Each item is
+tagged with the implementation step (from the `list_files` planning doc)
+that delivers it, and gets checked off once that step is implemented and
+tested.
 
 ## Threat model (brief)
 
@@ -51,8 +52,9 @@ deliver it, and gets checked off once that step is implemented and tested.
       `Authorization` header value — enforced by a dedicated redaction
       test (mocked 401, assert the test credential appears in neither the
       returned error nor the log output). — Step 5
-- [ ] Logging goes to stderr only, never stdout, preserving the MCP JSON-RPC
-      stream on stdout. — Step 1
+- [x] Logging goes to stderr only, never stdout, preserving the MCP JSON-RPC
+      stream on stdout. — Step 1 (`tracing_subscriber::fmt().with_writer(std::io::stderr)`
+      in `src/main.rs`)
 
 ## Backlog / known gaps
 

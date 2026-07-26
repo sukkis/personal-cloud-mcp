@@ -1,14 +1,14 @@
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
-}
+use rmcp::{
+    ServerHandler,
+    model::{Implementation, ServerCapabilities, ServerInfo},
+};
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+pub struct PersonalCloudMcpServer;
 
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
+impl ServerHandler for PersonalCloudMcpServer {
+    fn get_info(&self) -> ServerInfo {
+        ServerInfo::new(ServerCapabilities::builder().build()).with_server_info(
+            Implementation::new(env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION")),
+        )
     }
 }
