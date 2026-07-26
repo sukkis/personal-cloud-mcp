@@ -3,6 +3,12 @@ name = "personal-cloud-mcp"
 version = "0.1.0"
 edition = "2024"
 
+[features]
+# Gates tests that hit a real Nextcloud instance using your local
+# getfrompass entries — never enabled in CI or a plain `cargo test`.
+# Run via `cargo test --features local` (or `just test`).
+local = []
+
 [dependencies]
 rmcp = { version = "2.2.0", features = ["transport-io"] }
 reqwest = "0.13.4"

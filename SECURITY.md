@@ -109,12 +109,11 @@ tested.
   need a security review at least as rigorous as this one before
   implementation — the blast radius of a sandbox-escape or trust-anchor bug
   changes from "unintended disclosure" to "unintended data loss."
-- **Operational guidance for README.** Document that the Nextcloud app
-  password used for this integration should be a dedicated, narrowly
-  scoped app password (Nextcloud's own feature for this), not the main
-  account password — so it can be revoked independently if this
-  integration is ever compromised, without affecting the primary account
-  credential.
+- **Operational guidance for README — resolved.** README.md's Credentials
+  section now documents that the Nextcloud app password used should be a
+  dedicated, narrowly scoped app password, not the main account password,
+  and documents the TLS no-bypass decision (moved out of backlog, was also
+  tracked in `docs/list_files.md`).
 
 ## Update policy
 

@@ -157,6 +157,16 @@ no I/O:
   `wiremock` (dev-dependency only) for request/response wiring and for
   error-redaction behavior (e.g. asserting a mocked 401 never leaks the
   test app password into the resulting error or log output).
+- **Real Nextcloud smoke test** (`tests/real_nextcloud_smoke_test.rs`) —
+  opt-in only, gated behind the `local` Cargo feature, never enabled in CI
+  or a plain `cargo test` (see the `Justfile`'s `ci` vs `test` recipes).
+  Uses real `getfrompass` entries and asserts only structurally (non-empty
+  `entries`, correct `path`), since live directory contents aren't
+  fixture-controlled. Covers half of `docs/list_files.md`'s Step 7 — it
+  exercises the real Rust logic against a real Nextcloud instance, but
+  still over an in-memory transport. It does not replace actually running
+  the compiled binary as a real process at least once; that's the other,
+  still-manual half of Step 7.
 
 ## Future work (compatible with current design, not yet built)
 
