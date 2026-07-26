@@ -4,6 +4,7 @@ use rmcp::{
 };
 
 mod credentials;
+mod list_files;
 mod webdav;
 
 /// The one directory this server is allowed to touch. Hardcoded, not a

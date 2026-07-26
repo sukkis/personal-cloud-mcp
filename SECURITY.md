@@ -48,16 +48,21 @@ tested.
       the derived impl would forward to `Zeroizing<String>`'s own `Debug`,
       which prints the real secret value. Prevents an accidental `{:?}`
       anywhere in the codebase from leaking credentials. — Step 4
-- [ ] TLS certificate validation is always enforced; no configuration
-      option exists to disable it. — Step 5
+- [x] TLS certificate validation is always enforced; no configuration
+      option exists to disable it. — Step 5 (`reqwest::Client::new()` in
+      `src/list_files.rs`, no `danger_accept_invalid_certs` anywhere)
 - [ ] MCP tool responses return only a small set of fixed, terse error
       strings; the full `anyhow` context chain is never sent to the client,
-      only to the local log. — Step 5/6
-- [ ] No `.context(...)` call, log line, or `tracing` span field anywhere
+      only to the local log. — Step 5/6 (mechanism delivered in Step 5 via
+      `ListFilesError`; not yet checked off since no MCP tool response
+      exists to verify against until Step 6)
+- [x] No `.context(...)` call, log line, or `tracing` span field anywhere
       in the codebase interpolates the app password or the raw
       `Authorization` header value — enforced by a dedicated redaction
       test (mocked 401, assert the test credential appears in neither the
       returned error nor the log output). — Step 5
+      (`maps_401_to_authentication_failed_without_leaking_credential` in
+      `src/list_files.rs`, with real captured log output, not an assumption)
 - [x] Logging goes to stderr only, never stdout, preserving the MCP JSON-RPC
       stream on stdout. — Step 1 (`tracing_subscriber::fmt().with_writer(std::io::stderr)`
       in `src/main.rs`)
