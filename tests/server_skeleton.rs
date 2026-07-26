@@ -1,46 +1,22 @@
-// Step 1: MCP server skeleton, no tools yet.
-// Drives PersonalCloudMcpServer over an in-memory duplex transport, playing
-// the client role by hand (raw JSON-RPC messages) rather than spawning a
-// real subprocess over literal stdio.
+// Step 1: MCP server skeleton. Updated in Step 6: PersonalCloudMcpServer
+// now requires credentials to construct, and registers the list_files
+// tool — so "reports empty tool list" is no longer the correct behavior to
+// assert; it's repurposed to assert the one tool we actually expect.
+mod common;
 
+use common::{fake_credentials, init_request, initialized_notification, list_tools_request};
 use personal_cloud_mcp::PersonalCloudMcpServer;
 use rmcp::{
     RoleClient, ServiceExt,
-    model::{ClientJsonRpcMessage, ServerJsonRpcMessage, ServerResult},
+    model::{ServerJsonRpcMessage, ServerResult},
     transport::{IntoTransport, Transport},
 };
-
-fn msg(raw: &str) -> ClientJsonRpcMessage {
-    serde_json::from_str(raw).expect("invalid test message JSON")
-}
-
-fn init_request() -> ClientJsonRpcMessage {
-    msg(r#"{
-            "jsonrpc": "2.0",
-            "id": 1,
-            "method": "initialize",
-            "params": {
-                "protocolVersion": "2025-11-25",
-                "capabilities": {},
-                "clientInfo": { "name": "test-client", "version": "0.0.1" }
-            }
-        }"#)
-}
-
-fn initialized_notification() -> ClientJsonRpcMessage {
-    msg(r#"{ "jsonrpc": "2.0", "method": "notifications/initialized" }"#)
-}
-
-fn list_tools_request(id: u64) -> ClientJsonRpcMessage {
-    msg(&format!(
-        r#"{{ "jsonrpc": "2.0", "id": {id}, "method": "tools/list" }}"#
-    ))
-}
 
 #[tokio::test]
 async fn server_reports_its_own_identity_on_initialize() {
     let (server_transport, client_transport) = tokio::io::duplex(4096);
-    let _server = tokio::spawn(async move { PersonalCloudMcpServer.serve(server_transport).await });
+    let server = PersonalCloudMcpServer::new(fake_credentials("https://cloud.example.com"));
+    let _server = tokio::spawn(async move { server.serve(server_transport).await });
     let mut client = IntoTransport::<RoleClient, _, _>::into_transport(client_transport);
 
     client.send(init_request()).await.unwrap();
@@ -56,10 +32,10 @@ async fn server_reports_its_own_identity_on_initialize() {
 }
 
 #[tokio::test]
-async fn server_reports_empty_tool_list() {
+async fn server_reports_the_list_files_tool() {
     let (server_transport, client_transport) = tokio::io::duplex(4096);
-    let server_handle =
-        tokio::spawn(async move { PersonalCloudMcpServer.serve(server_transport).await });
+    let server = PersonalCloudMcpServer::new(fake_credentials("https://cloud.example.com"));
+    let server_handle = tokio::spawn(async move { server.serve(server_transport).await });
     let mut client = IntoTransport::<RoleClient, _, _>::into_transport(client_transport);
 
     client.send(init_request()).await.unwrap();
@@ -74,11 +50,13 @@ async fn server_reports_empty_tool_list() {
     let ServerResult::ListToolsResult(list) = r.result else {
         panic!("expected ListToolsResult, got {:?}", r.result);
     };
-    assert!(
-        list.tools.is_empty(),
-        "expected zero tools registered, got {:?}",
+    assert_eq!(
+        list.tools.len(),
+        1,
+        "expected exactly one registered tool, got {:?}",
         list.tools
     );
+    assert_eq!(list.tools[0].name, "list_files");
 
     let result = server_handle.await.unwrap();
     result.unwrap().cancel().await.unwrap();

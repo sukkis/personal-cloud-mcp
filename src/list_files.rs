@@ -9,6 +9,17 @@
 
 use crate::credentials::NextcloudCredentials;
 use crate::webdav::{Entry, build_propfind_request, parse_multistatus};
+use schemars::JsonSchema;
+use serde::Serialize;
+
+/// The `{ path, entries }` envelope returned by the `list_files` tool.
+/// Wrapping the entries with the path listed means adding a caller-supplied
+/// path later (iteration 2) won't require a schema change.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct ListFilesResult {
+    pub path: String,
+    pub entries: Vec<Entry>,
+}
 
 /// The only shapes of failure this server ever reports to an MCP caller.
 /// Nothing more detailed than this ever leaves this function — full detail

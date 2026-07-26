@@ -10,6 +10,8 @@ quick-xml = "0.41.0"
 percent-encoding = "2.3.2"
 getfrompass = "0.2.0"
 zeroize = "1.8.2"
+serde = { version = "1.0.229", features = ["derive"] }
+schemars = "1.2.1"
 anyhow = "1.0.104"
 time = { version = "0.3.54", features = ["parsing", "formatting"] }
 tracing = "0.1.44"

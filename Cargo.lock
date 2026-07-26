@@ -1130,6 +1130,8 @@ dependencies = [
  "quick-xml",
  "reqwest",
  "rmcp",
+ "schemars",
+ "serde",
  "serde_json",
  "time",
  "tokio",

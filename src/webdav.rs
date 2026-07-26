@@ -7,6 +7,8 @@
 // something a caller (or a test) can override.
 
 use crate::SANDBOX_DIRECTORY;
+use schemars::JsonSchema;
+use serde::Serialize;
 
 const PROPFIND_BODY: &str = r#"<?xml version="1.0" encoding="utf-8" ?>
 <D:propfind xmlns:D="DAV:">
@@ -47,7 +49,7 @@ pub fn build_propfind_request(
 /// One entry in a directory listing. `size_bytes` is `None` for
 /// directories — Nextcloud's `getcontentlength` isn't meaningful for
 /// collections and typically comes back as a separate 404 propstat.
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Serialize, JsonSchema)]
 pub struct Entry {
     pub name: String,
     pub is_directory: bool,

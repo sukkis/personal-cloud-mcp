@@ -51,11 +51,12 @@ tested.
 - [x] TLS certificate validation is always enforced; no configuration
       option exists to disable it. — Step 5 (`reqwest::Client::new()` in
       `src/list_files.rs`, no `danger_accept_invalid_certs` anywhere)
-- [ ] MCP tool responses return only a small set of fixed, terse error
+- [x] MCP tool responses return only a small set of fixed, terse error
       strings; the full `anyhow` context chain is never sent to the client,
-      only to the local log. — Step 5/6 (mechanism delivered in Step 5 via
-      `ListFilesError`; not yet checked off since no MCP tool response
-      exists to verify against until Step 6)
+      only to the local log. — Step 5/6 (`list_files` tool in `src/lib.rs`
+      maps `ListFilesError` to `Result<Json<ListFilesResult>, String>` via
+      `.to_string()` — only the terse `Display` text ever reaches the
+      client, verified end-to-end in `tests/list_files_tool.rs`)
 - [x] No `.context(...)` call, log line, or `tracing` span field anywhere
       in the codebase interpolates the app password or the raw
       `Authorization` header value — enforced by a dedicated redaction
